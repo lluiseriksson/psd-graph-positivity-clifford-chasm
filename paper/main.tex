@@ -358,28 +358,28 @@ Among the $6$ connected simple graphs on $4$ vertices: $P_3$, $C_4$, and $C_4 + 
     ymin=-8.2, ymax=5.5,
     grid=major,
     grid style={gray!22},
-    legend pos=north west,
-    legend style={font=\scriptsize, fill=white, fill opacity=0.9},
+    legend style={at={(0.5,-0.24)}, anchor=north, legend columns=2, font=\scriptsize, /tikz/every even column/.style={column sep=8pt}},
     tick label style={font=\footnotesize},
     label style={font=\small},
 ]
-\addplot[color=black!65, dashed, thin] coordinates {(-2.1, 0) (0.3, 0)};
+\addplot[color=black!65, dashed, thin, forget plot] coordinates {(-2.1, 0) (0.3, 0)};
 
 \addplot[color=blue!80!black, very thick, domain=-2.1:0.3, samples=120] {x^4 + 4*x + 3};
-\addlegendentry{$m=1$ (rank $2$): $\min = 0$ at $x=-1$ (exact $O(2)$ boundary)}
+\addlegendentry{$m=1$ (rank $2$): $\min = 0$ at $x=-1$}
 
 \addplot[color=red!80!black, very thick, domain=-2.1:0.3, samples=120] {x^4 + 8*x + 6};
-\addlegendentry{$m=2$ (rank $3$): $\min = 6(1 - 2^{1/3}) \approx -1.560 < 0$}
+\addlegendentry{$m=2$ (rank $3$): $\min = 6(1 - 2^{1/3}) \approx -1.560$}
 
 \addplot[color=orange!85!black, thick, domain=-2.1:0.3, samples=120] {x^4 + 12*x + 9};
-\addlegendentry{$m=3$ (rank $4$): $\min = 9(1 - 3^{1/3}) \approx -3.980 < 0$}
+\addlegendentry{$m=3$ (rank $4$): $\min = 9(1 - 3^{1/3}) \approx -3.980$}
 
 \addplot[color=purple!80!black, thick, densely dashdotted, domain=-2.1:0.3, samples=120] {x^4 + 16*x + 12};
-\addlegendentry{$m=4$ (rank $5$): $\min = 12(1 - 4^{1/3}) \approx -7.049 < 0$}
+\addlegendentry{$m=4$ (rank $5$): $\min = 12(1 - 4^{1/3}) \approx -7.049$}
 
-\addplot[only marks, mark=*, mark size=2.4pt, color=blue!80!black] coordinates {(-1.0, 0.0)};
-\addplot[only marks, mark=square*, mark size=2.4pt, color=red!80!black] coordinates {(-1.2778, -1.5565)};
-\node[font=\scriptsize, anchor=north east, color=red!70!black, fill=white, inner sep=1pt] at (axis cs:-1.30,-1.85) {$A_5$: $x=-\frac{23}{18}$};
+\addplot[only marks, mark=*, mark size=2.4pt, color=blue!80!black, forget plot] coordinates {(-1.0, 0.0)};
+\addplot[only marks, mark=square*, mark size=2.4pt, color=red!80!black, forget plot] coordinates {(-1.2778, -1.5565)};
+\node[font=\scriptsize, anchor=south, color=blue!75!black, fill=white, inner sep=1pt] at (axis cs:-1.0, 0.45) {$x=-1$ (tangent)};
+\node[font=\scriptsize, anchor=north west, color=red!70!black, fill=white, inner sep=1pt] at (axis cs:-1.20, -1.95) {$A_5$: $x=-\frac{23}{18}$};
 \end{axis}
 \end{tikzpicture}
 \caption{Exact rank phase transition for $K_4$ in the $O(m)$ axisymmetric loop-model family $\mathcal{Z}_{K_4}(T_{m,x}) = x^4 + 4mx + 3m$ (Theorem~\ref{thm:cycle-packing} and Corollary~\ref{cor:k4-pet}). At rank $d = 2$ ($m = 1$), the curve kisses zero tangentially at $x = -1$ and never goes negative (Theorem~\ref{thm:o2-k4}); for every rank $d = m + 1 \ge 3$, a strictly negative trough opens with depth $3m(m^{1/3}-1) > 0$.}
@@ -536,18 +536,20 @@ satisfy $A_r A_s = -A_s A_r$, $B_r B_s = -B_s B_r$ ($r \neq s$), and $A_r B_s = 
     width=11.8cm,
     height=5.6cm,
     ybar,
-    bar width=18pt,
+    bar width=16pt,
+    bar shift=0pt,
+    enlarge x limits=0.08,
     xlabel={Number of anticommuting $\Cl_{p,0}$ real symmetric involutions $p$ ($q = 16$, rank $d = p + 16$)},
     ylabel={$\mathcal{Z}_{K_{3,3}}(T_\Gamma) = 6 q p (-p^2 + 6p - 4)$},
     symbolic x coords={1,2,3,4,5,6,7,8,9},
-    xtick=data,
+    xtick={1,2,3,4,5,6,7,8,9},
     ymin=-29500, ymax=5500,
     grid=major,
     grid style={gray!22},
     tick label style={font=\footnotesize},
     label style={font=\small},
     legend pos=south west,
-    legend style={font=\scriptsize, fill=white, fill opacity=0.9},
+    legend style={font=\scriptsize, fill=white, fill opacity=0.92},
 ]
 \addplot[fill=blue!65!white, draw=blue!80!black] coordinates {
     (1, 96) (2, 768) (3, 1440) (4, 1536) (5, 480)
@@ -561,7 +563,7 @@ satisfy $A_r A_s = -A_s A_r$, $B_r B_s = -B_s B_r$ ($r \neq s$), and $A_r B_s = 
 
 \draw[black, dashed, thick] (axis cs:1,0) -- (axis cs:9,0);
 \node[font=\scriptsize, anchor=south, color=blue!70!black] at (axis cs:5, 700) {$+480$};
-\node[font=\scriptsize, anchor=north, color=red!75!black] at (axis cs:6, -2700) {$-2304$ ($d=22$)};
+\node[font=\scriptsize, anchor=north east, color=red!75!black, fill=white, inner sep=1pt] at (axis cs:6, -2800) {$-2304$ ($d=22$)};
 \end{axis}
 \end{tikzpicture}
 \caption{The exact Clifford--Radon--Hurwitz sign transition $\mathcal{Z}_{K_{3,3}}(T_\Gamma) = 6 q p(-p^2 + 6p - 4)$ at $q = 16$ (Theorem~\ref{thm:clifford-k33}). For $p \le 5$, the contraction remains strictly positive; at $p = 6$ (minimal octonionic $\Cl_{6,0}$ realization, rank $d = 22$), the antisymmetric sector $-\tr((W|_{\Lambda^2})^3)$ overwhelms $\tr((W|_{\Sym^2})^3)$, flipping the sign to $-2304$ and producing the explicit $192 \times 192$ integer PSD matrix $A_{192}$ with $\homcnt(K_{3,3}, A_{192}) = -9{,}437{,}184 < 0$.}
