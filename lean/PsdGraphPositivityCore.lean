@@ -517,17 +517,28 @@ theorem o2_k33_harmonic_identity (a b c d : Int) :
   simpa [lhs, rhs, k33BinaryCubic, ht0, ht1, ht2, ht3, hr1, hr3, hc13,
          eAdd, eSub, eMul, eSq, ePow, eval4, Int.pow_succ, Int.pow_zero, Int.one_mul] using h
 
+set_option maxHeartbeats 800000 in
 /-- Theorem 5 (Lagrange Norm Multiplicativity for |C_{13}|^2 <= R_1^3 R_3). -/
 theorem cauchy_schwarz_c13_identity (a b c d : Int) :
     (a ^ 2 + b ^ 2) ^ 3 * (c ^ 2 + d ^ 2) -
       ((a ^ 3 - 3 * a * b ^ 2) * c + (3 * a ^ 2 * b - b ^ 3) * d) ^ 2 =
     ((a ^ 3 - 3 * a * b ^ 2) * d - (3 * a ^ 2 * b - b ^ 3) * c) ^ 2 := by
+  have hr1 : evalPoly4 a b c d R1P = a ^ 2 + b ^ 2 := by
+    have h := reflect_eq4 (.poly R1P) (eSq .v0 +ₑ eSq .v1) rfl a b c d
+    simpa [eAdd, eSq, eval4, Int.pow_succ, Int.pow_zero, Int.one_mul] using h
+  have hr3 : evalPoly4 a b c d R3P = c ^ 2 + d ^ 2 := by
+    have h := reflect_eq4 (.poly R3P) (eSq .v2 +ₑ eSq .v3) rfl a b c d
+    simpa [eAdd, eSq, eval4, Int.pow_succ, Int.pow_zero, Int.one_mul] using h
+  have hc13 : evalPoly4 a b c d C13P = (a ^ 3 - 3 * a * b ^ 2) * c + (3 * a ^ 2 * b - b ^ 3) * d := by
+    have h := reflect_eq4 (.poly C13P)
+      ((ePow .v0 3 -ₑ .c 3 *ₑ .v0 *ₑ eSq .v1) *ₑ .v2 +ₑ (.c 3 *ₑ eSq .v0 *ₑ .v1 -ₑ ePow .v1 3) *ₑ .v3) rfl a b c d
+    simpa [eAdd, eSub, eMul, eSq, ePow, eval4, Int.pow_succ, Int.pow_zero, Int.one_mul] using h
   let re3 : Expr4 := ePow .v0 3 -ₑ .c 3 *ₑ .v0 *ₑ eSq .v1
   let im3 : Expr4 := .c 3 *ₑ eSq .v0 *ₑ .v1 -ₑ ePow .v1 3
-  let lhs : Expr4 := ePow (eSq .v0 +ₑ eSq .v1) 3 *ₑ (eSq .v2 +ₑ eSq .v3) -ₑ eSq (re3 *ₑ .v2 +ₑ im3 *ₑ .v3)
+  let lhs : Expr4 := ePow (.poly R1P) 3 *ₑ (.poly R3P) -ₑ eSq (.poly C13P)
   let rhs : Expr4 := eSq (re3 *ₑ .v3 -ₑ im3 *ₑ .v2)
   have h := reflect_eq4 lhs rhs rfl a b c d
-  simpa [lhs, rhs, re3, im3, eAdd, eSub, eMul, eSq, ePow, eval4, Int.pow_succ, Int.pow_zero, Int.one_mul] using h
+  simpa [lhs, rhs, re3, im3, hr1, hr3, hc13, eAdd, eSub, eMul, eSq, ePow, eval4, Int.pow_succ, Int.pow_zero, Int.one_mul] using h
 
 /-- Theorem 6 (Exact Two-Square Factorization for Sharp K_{3,3} >= (2/9)||T||_F^6 at Rank <= 2). -/
 theorem o2_k33_sharp_two_square_identity (x y : Int) :
@@ -572,7 +583,9 @@ theorem o2_k33_extremizer_rigidity (x y : Int) (hx : 0 <= x) (hy : 0 <= y)
     rw [hr, hdiff0, Int.zero_add]
   | inr hq =>
     have hq1 := int_pow2_nonneg (y ^ 2 + 3 * x * y)
-    have hq2 := Int.mul_nonneg (Int.mul_nonneg (Int.natCast_nonneg 27) (int_pow2_nonneg x)) (int_pow2_nonneg (y - x))
+    have h27nn : (0 : Int) <= 27 := Int.natCast_nonneg 27
+    have hq2 : 0 <= 27 * x ^ 2 * (y - x) ^ 2 :=
+      Int.mul_nonneg (Int.mul_nonneg h27nn (int_pow2_nonneg x)) (int_pow2_nonneg (y - x))
     have h1_le : (y ^ 2 + 3 * x * y) ^ 2 <= 0 := by
       have := my_int_add_le_add (my_int_le_refl ((y ^ 2 + 3 * x * y) ^ 2)) hq2
       rw [Int.add_zero, hq] at this
@@ -582,7 +595,8 @@ theorem o2_k33_extremizer_rigidity (x y : Int) (hx : 0 <= x) (hy : 0 <= y)
     rw [Int.pow_succ, Int.pow_one] at h1_zero
     have hy_sum0 : y ^ 2 + 3 * x * y = 0 := by cases my_int_mul_eq_zero h1_zero with | inl h1 => exact h1 | inr h2 => exact h2
     have hy2_nn := int_pow2_nonneg y
-    have h3xy_nn : 0 <= 3 * x * y := Int.mul_nonneg (Int.mul_nonneg (Int.natCast_nonneg 3) hx) hy
+    have h3nn : (0 : Int) <= 3 := Int.natCast_nonneg 3
+    have h3xy_nn : 0 <= 3 * x * y := Int.mul_nonneg (Int.mul_nonneg h3nn hx) hy
     have hy2_le : y ^ 2 <= 0 := by
       have := my_int_add_le_add (my_int_le_refl (y ^ 2)) h3xy_nn
       rw [Int.add_zero, hy_sum0] at this
@@ -628,21 +642,25 @@ theorem k4_axisymmetric_rank3_negative :
     ((-23 : Int) ^ 4 + 4 * 2 * (18 ^ 3) * (-23) + 3 * 2 * (18 ^ 4) = -163391) := by
   decide
 
-/-- Direct exact K_4 homomorphism sum for an integer matrix given as a function Fin n -> Fin n -> Int. -/
-def matGram {n d : Nat} (X : Fin n -> Fin d -> Int) (i j : Fin n) : Int :=
-  (List.finRange d).foldl (fun acc r => acc + X i r * X j r) 0
+/-- Direct exact K_4 homomorphism sum for an integer matrix given as Nat -> Nat -> Int. -/
+def sumNat : Nat -> (Nat -> Int) -> Int
+  | 0, _ => 0
+  | n + 1, f => sumNat n f + f n
 
-def homK4Mat {n : Nat} (A : Fin n -> Fin n -> Int) : Int :=
-  (List.finRange n).foldl (fun acc1 i =>
-    (List.finRange n).foldl (fun acc2 j =>
+def matGram (d : Nat) (X : Nat -> Nat -> Int) (i j : Nat) : Int :=
+  sumNat d (fun r => X i r * X j r)
+
+def homK4Mat (n : Nat) (A : Nat -> Nat -> Int) : Int :=
+  sumNat n (fun i =>
+    sumNat n (fun j =>
       let aij := A i j
-      (List.finRange n).foldl (fun acc3 k =>
+      sumNat n (fun k =>
         let p3 := aij * A i k * A j k
-        let s := (List.finRange n).foldl (fun acc4 l => acc4 + A i l * A j l * A k l) 0
-        acc3 + p3 * s) acc2) acc1) 0
+        let s := sumNat n (fun l => A i l * A j l * A k l)
+        p3 * s)))
 
-def X5_mat (i : Fin 5) (r : Fin 3) : Int :=
-  match i.val, r.val with
+def X5_mat (i r : Nat) : Int :=
+  match i, r with
   | 0, 0 => 3  | 0, 1 => 0  | 0, 2 => 1
   | 1, 0 => -3 | 1, 1 => 0  | 1, 2 => 1
   | 2, 0 => 0  | 2, 1 => 3  | 2, 2 => 1
@@ -650,8 +668,8 @@ def X5_mat (i : Fin 5) (r : Fin 3) : Int :=
   | 4, 0 => 0  | 4, 1 => 0  | 4, 2 => -3
   | _, _ => 0
 
-def X4_mat (i : Fin 4) (r : Fin 3) : Int :=
-  match i.val, r.val with
+def X4_mat (i r : Nat) : Int :=
+  match i, r with
   | 0, 0 => -38 | 0, 1 => -12 | 0, 2 => -15
   | 1, 0 => -39 | 1, 1 => 22  | 1, 2 => 22
   | 2, 0 => 47  | 2, 1 => -14 | 2, 2 => 27
@@ -660,12 +678,12 @@ def X4_mat (i : Fin 4) (r : Fin 3) : Int :=
 
 /-- Theorem 11 (Kernel-Verified 5x5 Integer Rank-3 PSD Matrix A_5 with hom(K_4, A_5) = -163391 < 0). -/
 theorem k4_integer_5x5_psd_witness :
-    homK4Mat (matGram X5_mat) = -163391 := by
+    homK4Mat 5 (matGram 3 X5_mat) = -163391 := by
   rfl
 
 /-- Theorem 12 (Kernel-Verified 4x4 Integer Rank-3 PSD Matrix A_4 with hom(K_4, A_4) = -570474125122645855 < 0). -/
 theorem k4_integer_4x4_psd_witness :
-    homK4Mat (matGram X4_mat) = -570474125122645855 := by
+    homK4Mat 4 (matGram 3 X4_mat) = -570474125122645855 := by
   rfl
 
 /-! ### Part 3: Petersen Rank-2 Disproof, Waring Polarization, Clifford K_{3,3} Flip & Airy Witnesses -/
